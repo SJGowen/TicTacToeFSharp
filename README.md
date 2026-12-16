@@ -10,9 +10,9 @@ An F#-first functional version of [TicTacToe](https://github.com/SJGowen/TicTacT
 
 Each step will be implemented and explained before moving on.
 
-## Current step: Medium strategy
+## Current step: Hard strategy
 
-The core has no UI or third-party package dependencies yet. Easy chooses from the legal moves using an injected chooser function. Medium reuses the same functional pattern, but first searches for an immediate win, then an opponent block, and finally uses the injected fallback chooser.
+The core has no UI or third-party package dependencies yet. Easy chooses from legal moves, Medium prioritizes wins and blocks, and Hard adds center, opposite-corner fork blocking, corner, and edge priorities.
 
 With the .NET 10 SDK:
 

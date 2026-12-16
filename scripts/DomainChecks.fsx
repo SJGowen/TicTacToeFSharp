@@ -143,4 +143,55 @@ expect
     (MediumStrategy.chooseMove (fun count -> count - 1) initial = Ok(position 2 2))
     "Medium should use the injected fallback chooser when there is no tactical move."
 
+let hardWinGame =
+    playMoves
+        [ position 0 0
+          position 1 0
+          position 0 1
+          position 1 1 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (HardStrategy.chooseMove (fun _ -> 0) hardWinGame = Ok(position 0 2))
+    "Hard should take an immediate win."
+
+let hardBlockingGame =
+    playMoves
+        [ position 1 0
+          position 0 0
+          position 2 0
+          position 0 1 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (HardStrategy.chooseMove (fun _ -> 0) hardBlockingGame = Ok(position 0 2))
+    "Hard should block an opponent's immediate win."
+
+expect
+    (HardStrategy.chooseMove (fun _ -> 0) initial = Ok(position 1 1))
+    "Hard should take the center when no win or block is available."
+
+let hardForkGame =
+    playMoves
+        [ position 0 0
+          position 1 1
+          position 2 2 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (HardStrategy.chooseMove (fun _ -> 0) hardForkGame = Ok(position 0 1))
+    "Hard should use an edge to block opposite-corner threats."
+
+let hardCornerGame =
+    playMoves
+        [ position 0 1
+          position 1 1
+          position 2 0
+          position 2 2 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (HardStrategy.chooseMove (fun _ -> 0) hardCornerGame = Ok(position 0 0))
+    "Hard should prefer an available corner after win, block, center, and fork priorities."
+
 printfn "Domain checks passed."
