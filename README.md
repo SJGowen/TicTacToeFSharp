@@ -19,6 +19,7 @@ With the .NET 10 SDK:
 ```sh
 dotnet build src/TicTacToe.Core/TicTacToe.Core.fsproj
 dotnet fsi scripts/DomainChecks.fsx
+dotnet test
 ```
 
 The check script covers the domain rules and Easy strategy, including invalid chooser results and finished games. It uses F# Interactive so we can exercise these steps without adding a test-framework dependency.
