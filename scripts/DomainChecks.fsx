@@ -194,4 +194,40 @@ expect
     (HardStrategy.chooseMove (fun _ -> 0) hardCornerGame = Ok(position 0 0))
     "Hard should prefer an available corner after win, block, center, and fork priorities."
 
+let extremeWinningGame =
+    playMoves
+        [ position 0 0
+          position 1 0
+          position 0 1
+          position 1 1 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (ExtremeStrategy.chooseMove (fun _ -> 0) extremeWinningGame = Ok(position 0 2))
+    "Extreme should take an immediate win."
+
+let extremeBlockingGame =
+    playMoves
+        [ position 1 0
+          position 0 0
+          position 2 0
+          position 0 1 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (ExtremeStrategy.chooseMove (fun _ -> 0) extremeBlockingGame = Ok(position 0 2))
+    "Extreme should block an opponent's immediate win."
+
+expect
+    (ExtremeStrategy.scoreMove initial.Board X (position 1 1)
+     |> Result.isOk)
+    "Extreme should score the center move on an empty board."
+
+expect
+    (ExtremeStrategy.chooseMove (fun _ -> 0) initial
+     |> function
+        | Ok position -> Board.availableMoves initial.Board |> List.contains position
+        | Error _ -> false)
+    "Extreme should only choose a legal move on an empty board."
+
 printfn "Domain checks passed."

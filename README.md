@@ -10,9 +10,9 @@ An F#-first functional version of [TicTacToe](https://github.com/SJGowen/TicTacT
 
 Each step will be implemented and explained before moving on.
 
-## Current step: Hard strategy
+## Current step: Extreme strategy
 
-The core has no UI or third-party package dependencies yet. Easy chooses from legal moves, Medium prioritizes wins and blocks, and Hard adds center, opposite-corner fork blocking, corner, and edge priorities.
+The core has no UI or third-party package dependencies yet. Easy chooses from legal moves, Medium prioritizes wins and blocks, Hard adds positional priorities, and Extreme evaluates every possible continuation with minimax.
 
 With the .NET 10 SDK:
 
