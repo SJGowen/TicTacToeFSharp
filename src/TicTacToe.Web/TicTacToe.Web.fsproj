@@ -11,7 +11,7 @@
     <PackageReference Include="Bolero" Version="0.25.65" />
     <PackageReference Include="Bolero.Build" Version="0.25.65" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TicTacToe.Core\TicTacToe.Core.fsproj" />
