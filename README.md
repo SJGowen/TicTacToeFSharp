@@ -10,9 +10,9 @@ An F#-first functional version of [TicTacToe](https://github.com/SJGowen/TicTacT
 
 Each step will be implemented and explained before moving on.
 
-## Current step: the domain
+## Current step: Easy strategy
 
-The core has no UI or third-party package dependencies yet. Board updates return a new board, so a previously-held game state cannot be changed by a later move.
+The core has no UI or third-party package dependencies yet. The Easy strategy chooses from the legal moves using an injected chooser function. This keeps the strategy predictable in tests and makes randomness an explicit decision for its caller.
 
 With the .NET 10 SDK:
 
@@ -21,4 +21,4 @@ dotnet build src/TicTacToe.Core/TicTacToe.Core.fsproj
 dotnet fsi scripts/DomainChecks.fsx
 ```
 
-The check script covers legal moves, invalid moves, winning, and immutability. It uses F# Interactive so we can exercise the first domain slice without adding a test-framework dependency.
+The check script covers the domain rules and Easy strategy, including invalid chooser results and finished games. It uses F# Interactive so we can exercise these steps without adding a test-framework dependency.

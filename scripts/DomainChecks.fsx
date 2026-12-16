@@ -1,4 +1,5 @@
 #load "../src/TicTacToe.Core/Domain.fs"
+#load "../src/TicTacToe.Core/Strategies.fs"
 
 open TicTacToe.Core
 
@@ -45,6 +46,19 @@ expect (afterFirstMove.CurrentPlayer = O) "The turn should pass to O after a leg
 expect (Board.cellAt (position 1 1) initial.Board = Ok Empty) "Playing a move should leave the previous board unchanged."
 
 expect
+    (EasyStrategy.chooseMove (fun _ -> 0) initial = Ok(position 0 0))
+    "Easy should choose the first legal move selected by its chooser."
+
+expect
+    (EasyStrategy.chooseMove (fun count -> count - 1) afterFirstMove = Ok(position 2 2))
+    "Easy should choose among legal moves and never select an occupied position."
+
+expect
+    (EasyStrategy.chooseMove (fun _ -> -1) initial
+     |> hasError (InvalidChoiceIndex(-1, 9)))
+    "An invalid choice from the injected chooser should be reported."
+
+expect
     (Game.play (position 1 1) afterFirstMove |> hasError (OccupiedPosition(position 1 1)))
     "A move cannot occupy an already-used position."
 
@@ -79,6 +93,10 @@ expect
     (Game.play (position 2 2) wonGame |> hasError GameAlreadyComplete)
     "A completed game should reject further moves."
 
+expect
+    (EasyStrategy.chooseMove (fun _ -> 0) wonGame |> hasError GameFinished)
+    "Easy should not suggest a move after the game is won."
+
 let drawGame =
     playMoves
         [ position 0 0
@@ -93,5 +111,8 @@ let drawGame =
     |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
 
 expect (Board.outcome drawGame.Board = Draw) "A full board without a winning line should be a draw."
+expect
+    (EasyStrategy.chooseMove (fun _ -> 0) drawGame |> hasError GameFinished)
+    "Easy should not suggest a move after a draw."
 
 printfn "Domain checks passed."
