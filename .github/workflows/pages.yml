@@ -1,0 +1,54 @@
+name: Publish GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore TicTacToeFSharp.sln
+
+      - name: Run tests
+        run: dotnet test TicTacToeFSharp.sln --no-restore --configuration Release
+
+      - name: Publish WebAssembly app
+        run: dotnet publish src/TicTacToe.Web/TicTacToe.Web.fsproj --configuration Release --output artifacts/publish
+
+      - name: Configure GitHub Pages base path
+        run: sed -i 's|<base href="/" />|<base href="/TicTacToeFSharp/" />|' artifacts/publish/wwwroot/index.html
+
+      - name: Publish compiled site to gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          publish_dir="$RUNNER_TEMP/gh-pages"
+          mkdir -p "$publish_dir"
+          cp -R artifacts/publish/wwwroot/. "$publish_dir/"
+          git -C "$publish_dir" init --initial-branch=gh-pages
+          git -C "$publish_dir" config user.name "github-actions[bot]"
+          git -C "$publish_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$publish_dir" add --all
+          git -C "$publish_dir" commit -m "Publish ${GITHUB_SHA}"
+          git -C "$publish_dir" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          git -C "$publish_dir" -c "http.extraheader=AUTHORIZATION: basic $auth" push --force origin gh-pages

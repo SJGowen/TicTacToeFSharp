@@ -6,20 +6,19 @@ An F#-first functional version of [TicTacToe](https://github.com/SJGowen/TicTacT
 
 1. **Functional game domain** — model pieces, cells, players, and outcomes with discriminated unions; keep the board immutable; report invalid moves with `Result`.
 2. **Computer strategies** — add Easy, Medium, Hard, and Extreme strategies as functions over game state, making randomness explicit and tests repeatable.
-3. **Bolero UI** — build an F#-first browser interface with the same player selection, board, turn/status messages, and restart behavior.
+3. **Bolero UI and GitHub Pages** — build an F#-first browser interface and publish its compiled static files to a `gh-pages` branch.
 
 Each step will be implemented and explained before moving on.
 
-## Current step: Extreme strategy
+## Current step: Bolero UI and GitHub Pages
 
-The core has no UI or third-party package dependencies yet. Easy chooses from legal moves, Medium prioritizes wins and blocks, Hard adds positional priorities, and Extreme evaluates every possible continuation with minimax.
+The F# WebAssembly app uses Bolero and the existing pure game core. It has human and computer players across all four difficulty levels. The GitHub Actions workflow runs tests, publishes the app, and pushes the generated static files to `gh-pages`.
 
 With the .NET 11 SDK:
 
 ```sh
-dotnet build src/TicTacToe.Core/TicTacToe.Core.fsproj
-dotnet fsi scripts/DomainChecks.fsx
 dotnet test
+dotnet run --project src/TicTacToe.Web/TicTacToe.Web.fsproj
 ```
 
-The check script covers the domain rules and Easy strategy, including invalid chooser results and finished games. It uses F# Interactive so we can exercise these steps without adding a test-framework dependency.
+The hosted app will be available at <https://sjgowen.github.io/TicTacToeFSharp/>.
