@@ -14,7 +14,7 @@ Each step will be implemented and explained before moving on.
 
 The core has no UI or third-party package dependencies yet. Easy chooses from legal moves, Medium prioritizes wins and blocks, Hard adds positional priorities, and Extreme evaluates every possible continuation with minimax.
 
-With the .NET 10 SDK:
+With the .NET 11 SDK:
 
 ```sh
 dotnet build src/TicTacToe.Core/TicTacToe.Core.fsproj
