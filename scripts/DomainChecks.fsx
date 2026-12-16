@@ -115,4 +115,32 @@ expect
     (EasyStrategy.chooseMove (fun _ -> 0) drawGame |> hasError GameFinished)
     "Easy should not suggest a move after a draw."
 
+let mediumWinningGame =
+    playMoves
+        [ position 0 0
+          position 1 0
+          position 0 1
+          position 1 1 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (MediumStrategy.chooseMove (fun _ -> 0) mediumWinningGame = Ok(position 0 2))
+    "Medium should take an immediate win before any fallback choice."
+
+let mediumBlockingGame =
+    playMoves
+        [ position 1 0
+          position 0 0
+          position 2 0
+          position 0 1 ]
+    |> Result.defaultWith (fun error -> failwithf "Unexpected move error: %A" error)
+
+expect
+    (MediumStrategy.chooseMove (fun _ -> 0) mediumBlockingGame = Ok(position 0 2))
+    "Medium should block O's immediate win."
+
+expect
+    (MediumStrategy.chooseMove (fun count -> count - 1) initial = Ok(position 2 2))
+    "Medium should use the injected fallback chooser when there is no tactical move."
+
 printfn "Domain checks passed."

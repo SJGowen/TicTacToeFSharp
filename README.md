@@ -10,9 +10,9 @@ An F#-first functional version of [TicTacToe](https://github.com/SJGowen/TicTacT
 
 Each step will be implemented and explained before moving on.
 
-## Current step: Easy strategy
+## Current step: Medium strategy
 
-The core has no UI or third-party package dependencies yet. The Easy strategy chooses from the legal moves using an injected chooser function. This keeps the strategy predictable in tests and makes randomness an explicit decision for its caller.
+The core has no UI or third-party package dependencies yet. Easy chooses from the legal moves using an injected chooser function. Medium reuses the same functional pattern, but first searches for an immediate win, then an opponent block, and finally uses the injected fallback chooser.
 
 With the .NET 10 SDK:
 
